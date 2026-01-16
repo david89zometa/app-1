@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Landing - Demo</title>
+  <style>
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial}
+    header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid #eee;background:#fff;position:sticky;top:0}
+    .brand{font-weight:800;font-size:22px}
+    nav a{margin:0 10px;color:#444;text-decoration:none;font-size:14px}
+    .hero{
+      min-height:70vh; display:flex; align-items:center;
+      background:linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.25)),
+      url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=60");
+      background-size:cover; background-position:center;
+      color:#fff; padding:60px 24px;
+    }
+    .hero-inner{max-width:980px;margin:0 auto}
+    h1{font-size:46px;margin:0 0 12px}
+    p{max-width:640px;font-size:16px}
+    .btn{margin-top:18px;background:#1a73e8;color:#fff;border:none;padding:12px 18px;font-weight:700;border-radius:8px;cursor:pointer}
+    .card{max-width:980px;margin:-40px auto 40px;background:#fff;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,.12);padding:24px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .pill{border:1px solid #eee;border-radius:12px;padding:10px 12px}
+    form{display:none;margin-top:20px}
+    input{width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">MI BANCO</div>
+  <nav>
+    <a href="#">Personas</a>
+    <a href="#">Empresas</a>
+    <a href="#">Ayuda</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Abre tu Cuenta Digital</h1>
+    <p>Presiona continuar para seguir con la transferencia.</p>
+
+    <button class="btn" id="btnContinuar">Continuar</button>
+
+    <!-- FORMULARIO -->
+    <form id="formTransferencia">
+      <input name="nombre" placeholder="Nombre" required>
+      <input name="apellido" placeholder="Apellido" required>
+      <input name="monto" type="number" step="0.01" placeholder="Monto a transferir" required>
+      <input name="cuenta" placeholder="Cuenta a transferir" required>
+      <button class="btn" type="submit">Enviar transferencia</button>
+    </form>
+  </div>
+</section>
+
+<div class="card">
+  <div class="row">
+    <div class="pill">✅ Seguro</div>
+    <div class="pill">⚡ Rápido</div>
+    <div class="pill">📱 100% digital</div>
+  </div>
+</div>
+
+<script>
+  // 1) Capturar IP al cargar el sitio (en servidor) sin mostrarla
+  window.addEventListener("DOMContentLoaded", async () => {
+    try {
+      await fetch("api/iniciar.php", { method: "POST" });
+    } catch (e) {
+      // si falla, no bloqueamos el flujo
+      console.log("No se pudo registrar la visita");
+    }
+  });
+
+  // 2) Botón continuar: solo muestra el formulario
+  document.getElementById("btnContinuar").addEventListener("click", () => {
+    document.getElementById("formTransferencia").style.display = "block";
+  });
+
+  // 3) Enviar formulario a backend
+  document.getElementById("formTransferencia").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const f = new FormData(e.target);
+
+    const data = {
+      nombre: f.get("nombre"),
+      apellido: f.get("apellido"),
+      monto: f.get("monto"),
+      cuenta: f.get("cuenta"),
+      fecha: new Date().toISOString()
+    };
+
+    const r = await fetch("api/guardar.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    if (r.ok) alert("Datos enviados correctamente");
+    else alert("Error al enviar");
+  });
+</script>
+
+</body>
+</html>

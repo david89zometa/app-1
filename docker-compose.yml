@@ -1,0 +1,32 @@
+services:
+  web:
+    build: ./app
+    container_name: miapp_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: miapp
+      DB_USER: miappuser
+      DB_PASS: miapppass
+    volumes:
+      - ./app/public:/var/www/html:rw
+
+  db:
+    image: mysql:8.0
+    container_name: miapp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: miapp
+      MYSQL_USER: miappuser
+      MYSQL_PASSWORD: miapppass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
